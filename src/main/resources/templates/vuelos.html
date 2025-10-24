@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Buscar Vuelos</title></head>
+<body>
+<h2>Buscar Vuelos</h2>
+<form th:action="@{/vuelos/buscar}" method="post">
+    <input type="text" name="origen" placeholder="Origen"/>
+    <input type="text" name="destino" placeholder="Destino"/>
+    <button type="submit">Buscar</button>
+</form>
+
+<table th:if="${vuelos != null}">
+    <tr>
+        <th>Aerolínea</th>
+        <th>Origen</th>
+        <th>Destino</th>
+        <th>Fecha</th>
+        <th>Tarifa</th>
+    </tr>
+    <tr th:each="vuelo : ${vuelos}">
+        <td th:text="${vuelo.aerolinea.nombre}"></td>
+        <td th:text="${vuelo.origen}"></td>
+        <td th:text="${vuelo.destino}"></td>
+        <td th:text="${#dates.format(vuelo.fechaHoraSalida, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${vuelo.tarifa}"></td>
+    </tr>
+</table>
+</body>
+</html>

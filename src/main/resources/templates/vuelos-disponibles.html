@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todos los Vuelos - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">✈️ AeroReservas</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/inicio}">Inicio</a>
+            <a class="nav-link" th:href="@{/vuelos/buscar}">Buscar Vuelos</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Todos los Vuelos Disponibles</h2>
+
+    <div th:if="${vuelos.isEmpty}" class="alert alert-info">
+        No hay vuelos disponibles en este momento.
+    </div>
+
+    <div th:each="vuelo : ${vuelos}" class="card mb-3">
+        <div class="card-body">
+            <h5 th:text="${vuelo.aerolinea.nombre} + ' - ' + ${vuelo.numeroVuelo}"></h5>
+            <p><strong>Ruta:</strong> <span th:text="${vuelo.ciudadOrigen} + ' → ' + ${vuelo.ciudadDestino}"></span></p>
+            <p><strong>Salida:</strong> <span th:text="${#temporals.format(vuelo.fechaHoraSalida, 'dd/MM/yyyy HH:mm')}"></span></p>
+            <p><strong>Asientos disponibles:</strong> <span th:text="${vuelo.asientosDisponibles}"></span></p>
+            <a th:href="@{/reservas/nueva(vueloId=${vuelo.id})}" class="btn btn-primary">Reservar</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

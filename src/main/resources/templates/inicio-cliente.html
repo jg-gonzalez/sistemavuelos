@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fb;
+            font-family: 'Arial', sans-serif;
+        }
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar Cliente -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">✈️ Sistema de Vuelos</a>
+        <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    Bienvenido, <span th:text="${#authentication.name}">Usuario</span>
+                </span>
+            <a class="nav-link" th:href="@{/reservas/mis-reservas}">Mis Reservas</a>
+            <a class="nav-link" th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Encuentra los mejores vuelos</h1>
+        <p class="lead mb-4">Reserva tus boletos aéreos de forma rápida y segura</p>
+        <a th:href="@{/vuelos/buscar}" class="btn btn-light btn-lg">Buscar Vuelos</a>
+    </div>
+</div>
+
+<!-- Información adicional -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 mx-auto text-center">
+            <h3>¿Cómo funciona?</h3>
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <h5>1. Busca</h5>
+                    <p>Encuentra vuelos por origen y destino</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>2. Reserva</h5>
+                    <p>Selecciona tu vuelo y completa los datos</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>3. Viaja</h5>
+                    <p>Confirma tu pago y prepárate para volar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center mt-5 p-4 text-muted">
+    © 2025 Sistema de Vuelos — Panel del Cliente
+</footer>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+        }
+        .feature-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        .navbar-brand {
+            font-weight: bold;
+        }
+
+        /* Botones personalizados */
+        .btn-outline-purple {
+            color: #6f42c1;
+            border-color: #6f42c1;
+        }
+        .btn-outline-purple:hover {
+            background-color: #6f42c1;
+            color: white;
+        }
+        .btn-outline-indigo {
+            color: #6610f2;
+            border-color: #6610f2;
+        }
+        .btn-outline-indigo:hover {
+            background-color: #6610f2;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">✈️ Sistema de Vuelos</a>
+        <div class="navbar-nav ms-auto">
+            <span class="navbar-text me-3">
+                Bienvenido, <span th:text="${#authentication.name}">Usuario</span>
+            </span>
+            <a class="nav-link" th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">Encuentra los mejores vuelos</h1>
+        <p class="lead mb-4">Reserva tus boletos aéreos de forma rápida y segura</p>
+        <a th:href="@{/vuelos/buscar}" class="btn btn-light btn-lg">Buscar Vuelos</a>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem;">🔍</div>
+                    <h5 class="card-title">Buscar Vuelos</h5>
+                    <p class="card-text">Encuentra vuelos disponibles por origen, destino y fecha.</p>
+                    <a th:href="@{/vuelos/buscar}" class="btn btn-primary">Buscar Ahora</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem;">📋</div>
+                    <h5 class="card-title">Mis Reservas</h5>
+                    <p class="card-text">Gestiona tus reservas existentes y consulta el estado.</p>
+                    <a th:href="@{/reservas/mis-reservas}" class="btn btn-primary">Ver Reservas</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card feature-card">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3" style="font-size: 3rem;">👑</div>
+                    <h5 class="card-title">Panel de Administración</h5>
+                    <p class="card-text">Acceso completo al sistema (solo administradores).</p>
+                    <a th:href="@{/admin/dashboard}" class="btn btn-warning"
+                       th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Ir al Panel Admin</a>
+                    <button class="btn btn-secondary"
+                            th:unless="${#authorization.expression('hasRole(''ADMIN'')')}" disabled>No disponible</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a th:href="@{/vuelos/disponibles}" class="btn btn-outline-primary w-100">
+                                Ver Todos los Vuelos
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/reservas/mis-reservas}" class="btn btn-outline-success w-100">
+                                Mis Reservas
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/vuelos/buscar}" class="btn btn-outline-info w-100">
+                                Búsqueda Avanzada
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a th:href="@{/admin/dashboard}" class="btn btn-outline-warning w-100"
+                               th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+                                Panel Admin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

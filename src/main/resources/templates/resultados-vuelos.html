@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fb;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: #2c3e50;
+        }
+        .vuelo-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        .vuelo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar Cliente -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">✈️ AeroReservas</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/inicio}">Inicio</a>
+            <a class="nav-link" th:href="@{/vuelos/buscar}">Buscar Vuelos</a>
+            <a class="nav-link" th:href="@{/reservas/mis-reservas}">Mis Reservas</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2>Resultados de Búsqueda</h2>
+            <p class="text-muted mb-4">
+                <i class="fas fa-route"></i>
+                <span th:text="${origen}"></span> →
+                <span th:text="${destino}"></span> |
+                <i class="fas fa-calendar"></i>
+                <span th:text="${#temporals.format(fecha, 'dd/MM/yyyy')}"></span>
+            </p>
+
+            <!-- Mensaje de error -->
+            <div th:if="${error}" class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Sin resultados -->
+            <div th:if="${vuelos != null and vuelos.isEmpty}" class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No se encontraron vuelos para los criterios especificados.
+                <br>
+                <a th:href="@{/vuelos/buscar}" class="btn btn-outline-primary btn-sm mt-2">
+                    <i class="fas fa-search"></i> Intentar nueva búsqueda
+                </a>
+            </div>
+
+            <!-- Lista de vuelos -->
+            <div th:if="${vuelos != null and not vuelos.isEmpty}">
+                <div th:each="vuelo : ${vuelos}" class="card vuelo-card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center mb-2">
+                                    <h5 class="mb-0" th:text="${vuelo.aerolinea.nombre}"></h5>
+                                    <span class="badge bg-primary ms-2" th:text="${vuelo.numeroVuelo}"></span>
+                                </div>
+
+                                <div class="row text-muted">
+                                    <div class="col-md-6">
+                                        <p class="mb-1">
+                                            <i class="fas fa-plane-departure"></i>
+                                            <strong>Salida:</strong>
+                                            <span th:text="${#temporals.format(vuelo.fechaHoraSalida, 'dd/MM/yyyy HH:mm')}"></span>
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <strong>Origen:</strong>
+                                            <span th:text="${vuelo.ciudadOrigen}"></span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-1">
+                                            <i class="fas fa-plane-arrival"></i>
+                                            <strong>Llegada:</strong>
+                                            <span th:text="${#temporals.format(vuelo.fechaHoraLlegada, 'dd/MM/yyyy HH:mm')}"></span>
+                                        </p>
+                                        <p class="mb-1">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <strong>Destino:</strong>
+                                            <span th:text="${vuelo.ciudadDestino}"></span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i>
+                                        Duración: <span th:text="${vuelo.duracionMinutos}"></span> minutos |
+                                        <i class="fas fa-chair"></i>
+                                        Avión: <span th:text="${vuelo.tipoAvion}"></span> |
+                                        <i class="fas fa-users"></i>
+                                        Asientos:
+                                        <span th:if="${vuelo.asientosDisponibles != null}"
+                                              th:text="${vuelo.asientosDisponibles} + ' disponibles'"></span>
+                                        <span th:if="${vuelo.asientosDisponibles == null}">Consultar disponibilidad</span>
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 text-end">
+                                <!-- Tarifas -->
+                                <div class="mb-3">
+                                    <h6 class="text-primary">Tarifas:</h6>
+                                    <div th:if="${vuelo.tarifaEconomica != null}" class="text-success mb-1">
+                                        <small>Económica:</small><br>
+                                        <strong>$<span th:text="${#numbers.formatDecimal(vuelo.tarifaEconomica, 1, 2)}"></span></strong>
+                                    </div>
+                                    <div th:if="${vuelo.tarifaEjecutiva != null}" class="text-warning mb-1">
+                                        <small>Ejecutiva:</small><br>
+                                        <strong>$<span th:text="${#numbers.formatDecimal(vuelo.tarifaEjecutiva, 1, 2)}"></span></strong>
+                                    </div>
+                                    <div th:if="${vuelo.tarifaPrimeraClase != null}" class="text-info">
+                                        <small>Primera Clase:</small><br>
+                                        <strong>$<span th:text="${#numbers.formatDecimal(vuelo.tarifaPrimeraClase, 1, 2)}"></span></strong>
+                                    </div>
+                                </div>
+
+                                <!-- Botón de reserva -->
+                                <a th:href="@{/reservas/nueva(vueloId=${vuelo.id})}"
+                                   class="btn btn-primary btn-lg"
+                                   th:if="${vuelo.asientosDisponibles != null and vuelo.asientosDisponibles > 0}">
+                                    <i class="fas fa-ticket-alt"></i> Reservar
+                                </a>
+                                <button class="btn btn-secondary btn-lg" disabled
+                                        th:if="${vuelo.asientosDisponibles == null or vuelo.asientosDisponibles <= 0}">
+                                    <i class="fas fa-times"></i> No Disponible
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="text-center mt-4">
+                <a th:href="@{/vuelos/buscar}" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-search"></i> Nueva Búsqueda
+                </a>
+                <a th:href="@{/inicio}" class="btn btn-outline-secondary">
+                    <i class="fas fa-home"></i> Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

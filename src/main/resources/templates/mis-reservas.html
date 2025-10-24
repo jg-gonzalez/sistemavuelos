@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Reservas - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: #f8f9fb;
+            font-family: 'Inter', sans-serif;
+        }
+        .navbar {
+            background: #2c3e50;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .reserva-card {
+            transition: all 0.3s ease;
+        }
+        .reserva-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .badge-estado {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+        .observaciones-box {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .btn-action {
+            margin: 2px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">
+            <i class="fas fa-plane"></i> Sistema de Vuelos
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/inicio}"><i class="fas fa-home"></i> Inicio</a>
+            <a class="nav-link" th:href="@{/vuelos/buscar}"><i class="fas fa-search"></i> Buscar Vuelos</a>
+            <a class="nav-link active" th:href="@{/reservas/mis-reservas}"><i class="fas fa-ticket-alt"></i> Mis Reservas</a>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenido Principal -->
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-ticket-alt"></i> Mis Reservas</h2>
+        <a th:href="@{/vuelos/buscar}" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Reserva</a>
+    </div>
+
+    <!-- Alertas -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Tabla de Reservas -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Lista de Reservas</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(reservas)}" class="empty-state">
+                <i class="fas fa-ticket-alt"></i>
+                <h4>No tienes reservas realizadas</h4>
+                <p class="text-muted">Comienza explorando nuestros vuelos disponibles y realiza tu primera reserva.</p>
+                <a th:href="@{/vuelos/buscar}" class="btn btn-primary mt-3"><i class="fas fa-search"></i> Buscar Vuelos</a>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(reservas)}" class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Vuelo</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Observaciones</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="reserva : ${reservas}" class="reserva-card">
+                        <td th:text="${reserva.codigoReserva}"></td>
+                        <td th:text="${reserva.vuelo.numeroVuelo + ' - ' + reserva.vuelo.ciudadOrigen + ' → ' + reserva.vuelo.ciudadDestino}"></td>
+                        <td th:text="${#temporals.format(reserva.fechaReserva, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td>
+                            <span th:class="${reserva.estado == 'CONFIRMADA' ? 'badge bg-success badge-estado' :
+                                            (reserva.estado == 'PENDIENTE' ? 'badge bg-warning badge-estado' :
+                                            'badge bg-danger badge-estado')}"
+                                  th:text="${reserva.estado}">
+                            </span>
+                        </td>
+                        <td>
+                            <span th:if="${reserva.observaciones != null and !#strings.isEmpty(reserva.observaciones)}"
+                                  th:text="${reserva.observaciones}" class="text-muted small"></span>
+                            <span th:if="${reserva.observaciones == null or #strings.isEmpty(reserva.observaciones)}"
+                                  class="text-muted fst-italic small">Sin observaciones</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/reservas/{id}(id=${reserva.id})}" class="btn btn-outline-primary" title="Ver">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <form th:if="${reserva.estado == 'PENDIENTE'}"
+                                      th:action="@{/reservas/{id}/cancelar(id=${reserva.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Está seguro de cancelar esta reserva?');">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-outline-danger" title="Cancelar">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <div class="container">
+        <p class="mb-0">
+            <i class="fas fa-plane"></i> Sistema de Vuelos &copy; 2025 |
+            <i class="fas fa-envelope"></i> soporte@sistemavuelos.com
+        </p>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Ocultar alertas automáticamente
+    document.addEventListener('DOMContentLoaded', () => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(a => setTimeout(() => new bootstrap.Alert(a).close(), 4000));
+    });
+</script>
+</body>
+</html>

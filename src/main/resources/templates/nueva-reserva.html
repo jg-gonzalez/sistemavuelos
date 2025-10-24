@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Reserva - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/inicio}">Sistema de Vuelos</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/inicio}">Inicio</a>
+            <a class="nav-link" th:href="@{/vuelos/buscar}">Buscar Vuelos</a>
+            <a class="nav-link" th:href="@{/reservas/mis-reservas}">Mis Reservas</a>
+            <a class="nav-link" th:href="@{/logout}">Cerrar Sesión</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Nueva Reserva</h2>
+
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <!-- Información del Vuelo -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Información del Vuelo</h5>
+        </div>
+        <div class="card-body">
+            <div class="row" th:object="${vuelo}">
+                <div class="col-md-6">
+                    <p><strong>Aerolínea:</strong> <span th:text="*{aerolinea.nombre}"></span></p>
+                    <p><strong>Número de Vuelo:</strong> <span th:text="*{numeroVuelo}"></span></p>
+                    <p><strong>Ruta:</strong> <span th:text="${vuelo.ciudadOrigen} + ' → ' + ${vuelo.ciudadDestino}"></span></p>
+
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Duración:</strong> <span th:text="${vuelo.duracionMinutos} + ' minutos'"></span></p>
+                    <p><strong>Duración:</strong> <span th:text="${vuelo.duracionMinutos} + ' minutos'"></span></p>
+                    <p><strong>Asientos disponibles:</strong> <span th:text="${vuelo.asientosDisponibles}"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Reserva CON OBSERVACIONES -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Datos del Pasajero</h5>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/reservas/nueva}" method="post">
+                <input type="hidden" name="vueloId" th:value="${vuelo.id}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nombreCompleto" class="form-label">Nombre Completo:</label>
+                        <input type="text" class="form-control" id="nombreCompleto" name="nombreCompleto"
+                               th:field="*{pasajero.nombreCompleto}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="fechaNacimiento" class="form-label">Fecha de Nacimiento:</label>
+                        <input type="date" class="form-control" id="fechaNacimiento" name="fechaNacimiento"
+                               th:field="*{pasajero.fechaNacimiento}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="numeroPasaporte" class="form-label">Número de Pasaporte:</label>
+                        <input type="text" class="form-control" id="numeroPasaporte" name="numeroPasaporte"
+                               th:field="*{pasajero.numeroPasaporte}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="preferenciaAsiento" class="form-label">Preferencia de Asiento (opcional):</label>
+                        <input type="text" class="form-control" id="preferenciaAsiento" name="preferenciaAsiento"
+                               th:field="*{pasajero.preferenciaAsiento}" placeholder="Ej: Ventana, Pasillo">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="telefono" class="form-label">Teléfono (opcional):</label>
+                        <input type="tel" class="form-control" id="telefono" name="telefono"
+                               th:field="*{pasajero.telefono}" />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email (opcional):</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               th:field="*{pasajero.email}" />
+                    </div>
+
+                    <!-- NUEVO CAMPO: OBSERVACIONES -->
+                    <div class="col-12">
+                        <label for="observaciones" class="form-label">Observaciones (opcional):</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones"
+                                  rows="3" placeholder="Ej: Necesito asiento para persona con discapacidad, alergia a nueces, etc."
+                                  maxlength="500"></textarea>
+                        <div class="form-text">Máximo 500 caracteres. Información adicional para la aerolínea.</div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="tipoClase" class="form-label">Tipo de Clase:</label>
+                        <select class="form-select" id="tipoClase" name="tipoClase" required>
+                            <option value="">Seleccionar clase...</option>
+                            <option value="ECONOMICA" th:if="${vuelo.tarifaEconomica != null}">
+                                Económica - $<span th:text="${#numbers.formatDecimal(vuelo.tarifaEconomica, 1, 2)}"></span>
+                            </option>
+                            <option value="EJECUTIVA" th:if="${vuelo.tarifaEjecutiva != null}">
+                                Ejecutiva - $<span th:text="${#numbers.formatDecimal(vuelo.tarifaEjecutiva, 1, 2)}"></span>
+                            </option>
+                            <option value="PRIMERA" th:if="${vuelo.tarifaPrimeraClase != null}">
+                                Primera Clase - $<span th:text="${#numbers.formatDecimal(vuelo.tarifaPrimeraClase, 1, 2)}"></span>
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Continuar con la Reserva</button>
+                        <a th:href="@{/vuelos/buscar}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

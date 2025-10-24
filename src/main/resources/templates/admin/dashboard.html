@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Sistema de Vuelos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fb;
+            color: #2c3e50;
+        }
+
+        .navbar {
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: #2c3e50 !important;
+        }
+
+        h2 {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        h4 {
+            font-weight: 600;
+            color: #444;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #6c757d;
+        }
+
+        .card-text {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .btn {
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 12px 18px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .stats-row {
+            gap: 1.5rem;
+        }
+
+        .animate-delay-1 { animation-delay: 0.15s; }
+        .animate-delay-2 { animation-delay: 0.3s; }
+        .animate-delay-3 { animation-delay: 0.45s; }
+        .animate-delay-4 { animation-delay: 0.6s; }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .admin-nav {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-user-info {
+            color: white !important;
+        }
+
+        .quick-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-badge {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar Admin -->
+<nav class="navbar navbar-expand-lg admin-nav">
+    <div class="container">
+        <a class="navbar-brand animate__animated animate__fadeInLeft" th:href="@{/admin/dashboard}">
+            ✈️ Panel de Administración
+        </a>
+        <div class="navbar-nav ms-auto">
+            <span class="nav-link nav-user-info">
+                <i class="fas fa-user-shield"></i> Administrador
+            </span>
+            <a class="nav-link nav-user-info" th:href="@{/inicio}">
+                <i class="fas fa-external-link-alt"></i> Ir al Sitio
+            </a>
+            <a class="nav-link nav-user-info" th:href="@{/logout}">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenido principal -->
+<div class="container mt-5">
+    <h2 class="animate__animated animate__fadeInDown">Panel del Administrador</h2>
+
+    <!-- Estadísticas rápidas -->
+    <div class="quick-stats animate__animated animate__fadeIn">
+        <div class="row text-center">
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${totalVuelos}">0</strong><br>
+                    <small>Total Vuelos</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${vuelosHoy}">0</strong><br>
+                    <small>Vuelos Hoy</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${totalReservas}">0</strong><br>
+                    <small>Total Reservas</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${reservasHoy}">0</strong><br>
+                    <small>Reservas Hoy</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${reclamosPendientes}">0</strong><br>
+                    <small>Reclamos</small>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-badge">
+                    <strong th:text="${totalUsuarios}">0</strong><br>
+                    <small>Usuarios</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tarjetas de estadísticas principales -->
+    <div class="row mt-4 stats-row">
+        <div class="col-md-3 animate__animated animate__fadeInUp animate-delay-1">
+            <div class="card text-center">
+                <h5 class="card-title">✈️ Total Vuelos</h5>
+                <p class="card-text" th:text="${totalVuelos}">0</p>
+                <small class="text-muted">En todo el sistema</small>
+            </div>
+        </div>
+        <div class="col-md-3 animate__animated animate__fadeInUp animate-delay-2">
+            <div class="card text-center">
+                <h5 class="card-title">📅 Vuelos Hoy</h5>
+                <p class="card-text" th:text="${vuelosHoy}">0</p>
+                <small class="text-muted" th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}"></small>
+            </div>
+        </div>
+        <div class="col-md-3 animate__animated animate__fadeInUp animate-delay-3">
+            <div class="card text-center">
+                <h5 class="card-title">💰 Ingresos Hoy</h5>
+                <p class="card-text">$<span th:text="${#numbers.formatDecimal(ingresosHoy, 1, 2)}">0.00</span></p>
+                <small class="text-muted">Reservas confirmadas</small>
+            </div>
+        </div>
+        <div class="col-md-3 animate__animated animate__fadeInUp animate-delay-4">
+            <div class="card text-center">
+                <h5 class="card-title">⚠️ Reclamos Pendientes</h5>
+                <p class="card-text" th:text="${reclamosPendientes}">0</p>
+                <small class="text-muted">Por resolver</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de gestión -->
+    <div class="mt-5">
+        <h4 class="animate__animated animate__fadeInLeft">Gestión del Sistema</h4>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+            <a th:href="@{/admin/aerolineas}" class="btn btn-outline-primary animate__animated animate__fadeInUp">🏢 Aerolíneas</a>
+            <a th:href="@{/admin/aviones}" class="btn btn-outline-secondary animate__animated animate__fadeInUp animate-delay-1">✈️ Aviones</a>
+            <a th:href="@{/admin/vuelos}" class="btn btn-outline-info animate__animated animate__fadeInUp animate-delay-2">📅 Vuelos</a>
+            <a th:href="@{/admin/pasajeros}" class="btn btn-outline-success animate__animated animate__fadeInUp animate-delay-4">👥 Pasajeros</a>
+            <a th:href="@{/admin/reservas}" class="btn btn-outline-warning animate__animated animate__fadeInUp animate-delay-4">📋 Reservas</a>
+            <a th:href="@{/admin/reclamos}" class="btn btn-outline-danger animate__animated animate__fadeInUp animate-delay-4">📝 Reclamos</a>
+            <a th:href="@{/admin/usuarios}" class="btn btn-outline-purple animate__animated animate__fadeInUp animate-delay-4">👤 Usuarios</a>
+        </div>
+    </div>
+
+    <!-- Información rápida -->
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <h5 class="card-title">📈 Resumen de Reservas</h5>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="text-success" th:text="${reservasConfirmadas}">0</h4>
+                        <small>Confirmadas</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-warning" th:text="${reservasHoy}">0</h4>
+                        <small>Hoy</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-danger" th:text="${reservasCanceladas}">0</h4>
+                        <small>Canceladas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <h5 class="card-title">👥 Resumen de Usuarios</h5>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <h4 class="text-primary" th:text="${totalUsuarios}">0</h4>
+                        <small>Total</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-info" th:text="${totalPasajeros}">0</h4>
+                        <small>Pasajeros</small>
+                    </div>
+                    <div class="col-4">
+                        <h4 class="text-success" th:text="${totalTripulacion}">0</h4>
+                        <small>Tripulación</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="mt-5">
+    © 2025 Sistema de Vuelos — Panel de Administración
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</body>
+</html>
